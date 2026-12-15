@@ -426,6 +426,113 @@ end
         (identifier)))))
 
 ================================================================================
+Class Definition: Abstract Methods With Dotted Names
+================================================================================
+
+classdef Shape
+    methods (Abstract)
+        r = pkg.Conv(o)
+        pkg.Conv(o)
+        [a, b] = pkg.sub.Conv(o, x)
+        a = area(o)
+    end
+end
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (class_definition
+    (identifier)
+    (methods
+      (attributes
+        (attribute
+          (identifier)))
+      (function_signature
+        (function_output
+          (identifier))
+        (property_name
+          (identifier)
+          (identifier))
+        (function_arguments
+          (identifier)))
+      (function_signature
+        (property_name
+          (identifier)
+          (identifier))
+        (function_arguments
+          (identifier)))
+      (function_signature
+        (function_output
+          (multioutput_variable
+            (identifier)
+            (identifier)))
+        (property_name
+          (identifier)
+          (identifier)
+          (identifier))
+        (function_arguments
+          (identifier)
+          (identifier)))
+      (function_signature
+        (function_output
+          (identifier))
+        (identifier)
+        (function_arguments
+          (identifier))))))
+
+================================================================================
+Class Definition: External Methods With Dotted Names
+================================================================================
+
+classdef Shape
+    methods
+        r = pkg.Conv(o)
+        pkg.Conv(o)
+        [a, b] = pkg.sub.Conv(o, x)
+        a = area(o)
+    end
+end
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (class_definition
+    (identifier)
+    (methods
+      (function_signature
+        (function_output
+          (identifier))
+        (property_name
+          (identifier)
+          (identifier))
+        (function_arguments
+          (identifier)))
+      (function_signature
+        (property_name
+          (identifier)
+          (identifier))
+        (function_arguments
+          (identifier)))
+      (function_signature
+        (function_output
+          (multioutput_variable
+            (identifier)
+            (identifier)))
+        (property_name
+          (identifier)
+          (identifier)
+          (identifier))
+        (function_arguments
+          (identifier)
+          (identifier)))
+      (function_signature
+        (function_output
+          (identifier))
+        (identifier)
+        (function_arguments
+          (identifier))))))
+
+================================================================================
 Class Definition: Old-style property
 ================================================================================
 

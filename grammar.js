@@ -938,9 +938,16 @@ module.exports = grammar({
       seq(
         optional($.function_output),
         optional(choice('get.', 'set.')),
-        field('name', alias(choice($._external_identifier, 'get', 'set', 'arguments'), $.identifier)),
+        field(
+          'name',
+          choice(
+            alias(choice($._external_identifier, 'get', 'set', 'arguments'), $.identifier),
+            alias($._dotted_name, $.property_name),
+          ),
+        ),
         optional($.function_arguments),
       ),
+    _dotted_name: ($) => seq($.identifier, repeat1(seq('.', $.identifier))),
     methods: ($) =>
       seq(
         'methods',
