@@ -355,6 +355,60 @@ myCmd theFirstArg...
         (number)))))
 
 ================================================================================
+Command Call: Line Continuation Before First Argument
+================================================================================
+
+load ...
+  file.mat
+load ... comment
+  file.mat
+disp ...
+  ...
+  hello world
+pwd ...
+
+x ...
+  + 2
+a ...
+  = 3
+f ...
+  (1)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (command_name)
+    (line_continuation)
+    (command_argument))
+  (command
+    (command_name)
+    (line_continuation)
+    (command_argument))
+  (command
+    (command_name)
+    (line_continuation)
+    (line_continuation)
+    (command_argument)
+    (command_argument))
+  (command
+    (command_name))
+  (line_continuation)
+  (binary_operator
+    (identifier)
+    (line_continuation)
+    (number))
+  (assignment
+    (identifier)
+    (line_continuation)
+    (number))
+  (function_call
+    (identifier)
+    (line_continuation)
+    (arguments
+      (number))))
+
+================================================================================
 Command Call: Shell Escape Without Arguments
 ================================================================================
 

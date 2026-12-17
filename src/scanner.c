@@ -549,10 +549,26 @@ skip_command_check:
         lexer->result_symbol = COMMAND_NAME;
         return true;
     }
+    // A line continuation before the first argument: skip it and decide on what
+    // follows it on the next line. The token still ends after the name, so the
+    // continuation is left for the parser.
     if (lexer->lookahead == '.' && consume_char('.', lexer) && consume_char('.', lexer)
         && consume_char('.', lexer)) {
-        lexer->result_symbol = IDENTIFIER;
-        return true;
+        do {
+            consume_comment_line(lexer);
+            consume_whitespaces_once(lexer);
+            while (!lexer->eof(lexer) && iswspace_matlab(lexer->lookahead)) {
+                advance(lexer);
+            }
+        } while (lexer->lookahead == '.' && consume_char('.', lexer) && consume_char('.', lexer)
+                 && consume_char('.', lexer));
+
+        // Nothing follows: a command without arguments.
+        if (is_eol(lexer->lookahead) || lexer->eof(lexer) || lexer->lookahead == '%') {
+            scanner->is_inside_command = false;
+            lexer->result_symbol = COMMAND_NAME;
+            return true;
+        }
     }
 
     // If it is followed by a space, it doesn't mean it's a command yet.
