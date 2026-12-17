@@ -416,8 +416,7 @@ var A(b; c)   % one arg and an error
   (command
     (command_name)
     (command_argument))
-  (ERROR
-    (identifier))
+  (ERROR)
   (comment))
 
 ================================================================================
@@ -549,8 +548,7 @@ end
           (arguments
             argument: (identifier)
             argument: (identifier))))
-      (line_continuation)
-      (end_keyword))))
+      (line_continuation))))
 
 ================================================================================
 Function Call: Super

@@ -65,10 +65,12 @@ module.exports = grammar({
     $._transpose,
     $._ctranspose,
     $._eof,
+    $._unclosed_block_comment,
+    $._block_comment_end,
     $.error_sentinel,
   ],
 
-  extras: ($) => [/\s/, $.comment, $.line_continuation],
+  extras: ($) => [/\s/, $.comment, $.line_continuation, $._unclosed_comment],
 
   rules: {
     source_file: ($) =>
@@ -1035,6 +1037,11 @@ module.exports = grammar({
     )),
 
     _end_of_line: ($) => choice(';', '\n', '\r', ','),
+
+    // A block comment still open at the end of the file. The scanner never yields
+    // the closing token, so the tree gets a missing `%}` after the comment.
+    _unclosed_comment: ($) =>
+      seq(alias($._unclosed_block_comment, $.comment), alias($._block_comment_end, '%}')),
   },
 });
 

@@ -40,6 +40,8 @@ enum TokenType {
     TRANSPOSE,
     CTRANSPOSE,
     EOF_TOKEN,
+    UNCLOSED_BLOCK_COMMENT,
+    BLOCK_COMMENT_END,
     ERROR_SENTINEL,
 };
 
@@ -306,16 +308,21 @@ static bool scan_comment(
             return true;
         }
 
-        // Otherwise, find the matching closing block
+        // The token is never empty, even if the file ends right after `%{`.
+        lexer->mark_end(lexer);
+
+        // Otherwise, find the matching closing block. A delimiter must be alone on its
+        // line, and the end of the file also ends a line.
         int level = 1;
         while (!lexer->eof(lexer)) {
             consume_whitespaces(lexer);
             if (consume_char('%', lexer)) {
-                if (consume_char('{', lexer) && (consume_whitespaces(lexer) & 2)) {
+                if (consume_char('{', lexer)
+                    && ((consume_whitespaces(lexer) & 2) || lexer->eof(lexer))) {
                     level++;
                 } else if (consume_char('}', lexer)) {
                     lexer->mark_end(lexer);
-                    if (consume_whitespaces(lexer) & 2) {
+                    if ((consume_whitespaces(lexer) & 2) || lexer->eof(lexer)) {
                         level--;
                     }
                 }
@@ -328,7 +335,9 @@ static bool scan_comment(
             lexer->mark_end(lexer);
         }
 
-        lexer->result_symbol = COMMENT;
+        // If the file ended with a block still open, the grammar expects a closing
+        // delimiter that never comes, so the tree gets a missing `%}`.
+        lexer->result_symbol = level == 0 ? COMMENT : UNCLOSED_BLOCK_COMMENT;
         return true;
     }
 
