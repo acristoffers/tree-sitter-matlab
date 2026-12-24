@@ -97,6 +97,11 @@ static inline bool iswspace_matlab(const uint32_t chr)
     return iswspace(chr) && chr != '\n' && chr != '\r';
 }
 
+static inline bool is_blank(const uint32_t chr)
+{
+    return chr == ' ' || chr == '\t';
+}
+
 static inline bool is_identifier(const uint32_t chr, const bool start)
 {
     // isalpha or isdigit is SIGSEGVing os some UTF-8 chars, like U+10C6BD
@@ -537,9 +542,9 @@ skip_command_check:
         return true;
     }
 
-    // If it's not followed by a space, it may be something else, like A' for
-    // example. Or A+2.
-    if (lexer->lookahead != ' ') {
+    // If it's not followed by a space or a tab, it may be something else, like A'
+    // for example. Or A+2.
+    if (!is_blank(lexer->lookahead)) {
         lexer->result_symbol = IDENTIFIER;
         return true;
     }
@@ -649,6 +654,7 @@ skip_command_check:
                 '+',
                 '-',
                 '/',
+                ':',
                 '<',
                 '>',
                 '@',
@@ -682,10 +688,10 @@ skip_command_check:
         }
 
         // Now we check for the rest of the operators.
-        // Since they have 2 digits, it matters if the next is a space.
+        // Since they have 2 digits, it matters if the next is a space or a tab.
         advance(lexer);
 
-        if (lexer->lookahead != ' ') {
+        if (!is_blank(lexer->lookahead)) {
             scanner->is_inside_command = true;
             return true;
         }
