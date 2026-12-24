@@ -84,13 +84,13 @@ module.exports = grammar({
 
     _block: ($) =>
       repeat1(
-        seq(
-          choice(
-            $._statement,
-            $._expression,
+        choice(
+          seq(choice($._statement, $._expression), choice(repeat1($._end_of_line), $._eof)),
+          // A statement can follow the `end` of a function on the same line.
+          seq(
             alias($._function_definition_with_end, $.function_definition),
+            choice(repeat($._end_of_line), $._eof),
           ),
-          choice(repeat1($._end_of_line), $._eof),
         ),
       ),
     _functionless_block: ($) =>
@@ -1027,7 +1027,8 @@ module.exports = grammar({
       /0[bB][01]+([suSU](8|16|32|64))?/
     ),
 
-    end_keyword: ($) => 'end',
+    // The precedence makes the `end` of `end (1)` close a function, not name a call.
+    end_keyword: ($) => prec(-1, 'end'),
 
     _keywords: ($) => choice("get", "set", "properties", "arguments", "enumeration", "events", "methods"),
 
