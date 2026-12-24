@@ -611,8 +611,8 @@ skip_command_check:
         return true;
     }
 
-    // If it is a single quote, it is a command.
-    if (lexer->lookahead == '\'') {
+    // If it is a single quote or a Ctrl-Z, it is a command.
+    if (lexer->lookahead == '\'' || lexer->lookahead == 0x1A) {
         scanner->is_inside_command = true;
         return true;
     }
@@ -1221,6 +1221,16 @@ bool tree_sitter_matlab_external_scanner_scan(void* payload, TSLexer* lexer, con
 
         uint32_t skipped_count = 0;
         int skipped = skip_whitespaces(lexer, &skipped_count);
+
+        // Outside of comments, strings and commands, a Ctrl-Z (0x1A) ends the file for MATLAB.
+        if (!scanner->is_inside_command && valid_symbols[COMMENT] && lexer->lookahead == 0x1A) {
+            while (!lexer->eof(lexer)) {
+                advance(lexer);
+            }
+            lexer->mark_end(lexer);
+            lexer->result_symbol = COMMENT;
+            return true;
+        }
 
         if ((scanner->line_continuation || !scanner->is_inside_command) && valid_symbols[COMMENT]
             && (lexer->lookahead == '%' || ((skipped & 2) == 0 && lexer->lookahead == '.'))) {
