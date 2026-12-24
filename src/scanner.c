@@ -330,9 +330,13 @@ static bool scan_comment(
         while (!lexer->eof(lexer)) {
             consume_whitespaces(lexer);
             if (consume_char('%', lexer)) {
-                if (consume_char('{', lexer)
-                    && ((consume_whitespaces(lexer) & 2) || lexer->eof(lexer))) {
-                    level++;
+                // The token ends here if the block is still open at the end of the file.
+                lexer->mark_end(lexer);
+                if (consume_char('{', lexer)) {
+                    lexer->mark_end(lexer);
+                    if ((consume_whitespaces(lexer) & 2) || lexer->eof(lexer)) {
+                        level++;
+                    }
                 } else if (consume_char('}', lexer)) {
                     lexer->mark_end(lexer);
                     if ((consume_whitespaces(lexer) & 2) || lexer->eof(lexer)) {
