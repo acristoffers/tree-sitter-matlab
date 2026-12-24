@@ -482,6 +482,7 @@ module.exports = grammar({
               $.string,
               $.field_expression,
               alias($._index_unary_operator, $.unary_operator),
+              $.end_keyword,
             ),
           ),
           choice(alias($._transpose, "'"), alias($._ctranspose, ".'")),
