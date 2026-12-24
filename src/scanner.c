@@ -52,6 +52,7 @@ typedef struct
     bool is_shell_scape;
     char string_delimiter;
     bool generate_entry_delimiter;
+    bool is_after_indentation;
 } Scanner;
 
 static const char* const keywords[] = {
@@ -130,7 +131,7 @@ static inline void consume_identifier(TSLexer* lexer, char* buffer)
     buffer[0] = 0;
 }
 
-static inline int skip_whitespaces(TSLexer* lexer)
+static inline int skip_whitespaces(TSLexer* lexer, uint32_t* count)
 {
     // 0b001 -> something skipped
     // 0b010 -> newline skipped
@@ -143,6 +144,7 @@ static inline int skip_whitespaces(TSLexer* lexer)
         } else {
             skipped |= 0b001;
         }
+        (*count)++;
         skip(lexer);
     }
     return skipped;
@@ -202,7 +204,8 @@ unsigned tree_sitter_matlab_external_scanner_serialize(void* payload, char* buff
     buffer[2] = (char) scanner->is_shell_scape;
     buffer[3] = scanner->string_delimiter;
     buffer[4] = (char) scanner->generate_entry_delimiter;
-    return 5;
+    buffer[5] = (char) scanner->is_after_indentation;
+    return 6;
 }
 
 void tree_sitter_matlab_external_scanner_deserialize(
@@ -211,12 +214,13 @@ void tree_sitter_matlab_external_scanner_deserialize(
     unsigned length)
 {
     Scanner* scanner = (Scanner*) payload;
-    if (length == 5) {
+    if (length == 6) {
         scanner->is_inside_command = buffer[0];
         scanner->line_continuation = buffer[1];
         scanner->is_shell_scape = buffer[2];
         scanner->string_delimiter = buffer[3];
         scanner->generate_entry_delimiter = buffer[4];
+        scanner->is_after_indentation = buffer[5];
     }
 }
 
@@ -233,7 +237,8 @@ static bool scan_comment(
     TSLexer* lexer,
     bool entry_delimiter,
     bool ctranspose,
-    int skipped)
+    int skipped,
+    bool line_start)
 {
     lexer->mark_end(lexer);
 
@@ -270,6 +275,9 @@ static bool scan_comment(
         lexer->mark_end(lexer);
         lexer->result_symbol = LINE_CONTINUATION;
 
+        // The token took the indentation of the next line, a comment there still starts it.
+        scanner->is_after_indentation = lexer->lookahead == '%';
+
         const bool is_alpha = iswalpha(lexer->lookahead);
         const bool is_digit = iswdigit(lexer->lookahead);
         const bool is_meta = lexer->lookahead == '?' || lexer->lookahead == '@';
@@ -297,11 +305,11 @@ static bool scan_comment(
             return false;
         }
 
-        // If it has things on the same line, it's not a block, just a comment
+        // If it has things on the same line, before or after it, it's not a block, just a comment
         while (!lexer->eof(lexer) && iswspace_matlab(lexer->lookahead)) {
             advance(lexer);
         }
-        if (!consume_char('\n', lexer) && !consume_char('\r', lexer)) {
+        if (!line_start || (!consume_char('\n', lexer) && !consume_char('\r', lexer))) {
             consume_comment_line(lexer);
             lexer->result_symbol = COMMENT;
             lexer->mark_end(lexer);
@@ -366,7 +374,7 @@ static bool scan_comment(
         }
 
         if (lexer->lookahead == '%') {
-            return scan_comment(scanner, lexer, false, false, 0);
+            return scan_comment(scanner, lexer, false, false, 0, true);
         }
 
         return true;
@@ -776,7 +784,7 @@ static bool scan_command_argument(Scanner* scanner, TSLexer* lexer)
                 lexer->mark_end(lexer);
                 return true;
             }
-            return scan_comment(scanner, lexer, false, false, 0);
+            return scan_comment(scanner, lexer, false, false, 0, false);
         }
 
         // Line continuation
@@ -1202,12 +1210,24 @@ bool tree_sitter_matlab_external_scanner_scan(void* payload, TSLexer* lexer, con
     }
 
     if (scanner->string_delimiter == 0) {
-        int skipped = skip_whitespaces(lexer);
+        const bool is_after_indentation = scanner->is_after_indentation;
+        scanner->is_after_indentation = false;
+
+        uint32_t skipped_count = 0;
+        int skipped = skip_whitespaces(lexer, &skipped_count);
 
         if ((scanner->line_continuation || !scanner->is_inside_command) && valid_symbols[COMMENT]
             && (lexer->lookahead == '%' || ((skipped & 2) == 0 && lexer->lookahead == '.'))) {
+            const bool line_start = lexer->lookahead == '%'
+                                    && (is_after_indentation
+                                        || lexer->get_column(lexer) == skipped_count);
             return scan_comment(
-                scanner, lexer, valid_symbols[ENTRY_DELIMITER], valid_symbols[CTRANSPOSE], skipped);
+                scanner,
+                lexer,
+                valid_symbols[ENTRY_DELIMITER],
+                valid_symbols[CTRANSPOSE],
+                skipped,
+                line_start);
         }
 
         if (!scanner->is_inside_command) {
