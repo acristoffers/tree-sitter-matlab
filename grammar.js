@@ -65,10 +65,12 @@ module.exports = grammar({
     $._transpose,
     $._ctranspose,
     $._eof,
+    $._unclosed_block_comment,
+    $._block_comment_end,
     $.error_sentinel,
   ],
 
-  extras: ($) => [/\s/, $.comment, $.line_continuation],
+  extras: ($) => [/\s/, $.comment, $.line_continuation, $._unclosed_comment],
 
   rules: {
     source_file: ($) =>
@@ -82,13 +84,13 @@ module.exports = grammar({
 
     _block: ($) =>
       repeat1(
-        seq(
-          choice(
-            $._statement,
-            $._expression,
+        choice(
+          seq(choice($._statement, $._expression), choice(repeat1($._end_of_line), $._eof)),
+          // A statement can follow the `end` of a function on the same line.
+          seq(
             alias($._function_definition_with_end, $.function_definition),
+            choice(repeat($._end_of_line), $._eof),
           ),
-          choice(repeat1($._end_of_line), $._eof),
         ),
       ),
     _functionless_block: ($) =>
@@ -480,6 +482,7 @@ module.exports = grammar({
               $.string,
               $.field_expression,
               alias($._index_unary_operator, $.unary_operator),
+              $.end_keyword,
             ),
           ),
           choice(alias($._transpose, "'"), alias($._ctranspose, ".'")),
@@ -938,9 +941,16 @@ module.exports = grammar({
       seq(
         optional($.function_output),
         optional(choice('get.', 'set.')),
-        field('name', alias(choice($._external_identifier, 'get', 'set', 'arguments'), $.identifier)),
+        field(
+          'name',
+          choice(
+            alias(choice($._external_identifier, 'get', 'set', 'arguments'), $.identifier),
+            alias($._dotted_name, $.property_name),
+          ),
+        ),
         optional($.function_arguments),
       ),
+    _dotted_name: ($) => seq($.identifier, repeat1(seq('.', $.identifier))),
     methods: ($) =>
       seq(
         'methods',
@@ -1017,7 +1027,8 @@ module.exports = grammar({
       /0[bB][01]+([suSU](8|16|32|64))?/
     ),
 
-    end_keyword: ($) => 'end',
+    // The precedence makes the `end` of `end (1)` close a function, not name a call.
+    end_keyword: ($) => prec(-1, 'end'),
 
     _keywords: ($) => choice("get", "set", "properties", "arguments", "enumeration", "events", "methods"),
 
@@ -1028,6 +1039,11 @@ module.exports = grammar({
     )),
 
     _end_of_line: ($) => choice(';', '\n', '\r', ','),
+
+    // A block comment still open at the end of the file. The scanner never yields
+    // the closing token, so the tree gets a missing `%}` after the comment.
+    _unclosed_comment: ($) =>
+      seq(alias($._unclosed_block_comment, $.comment), alias($._block_comment_end, '%}')),
   },
 });
 

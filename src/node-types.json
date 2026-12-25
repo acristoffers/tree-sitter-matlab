@@ -1844,6 +1844,10 @@
           {
             "type": "identifier",
             "named": true
+          },
+          {
+            "type": "property_name",
+            "named": true
           }
         ]
       }
@@ -3456,6 +3460,10 @@
   },
   {
     "type": "\"",
+    "named": false
+  },
+  {
+    "type": "%}",
     "named": false
   },
   {

@@ -173,3 +173,27 @@ x =
 (source_file
   (ERROR
     (identifier)))
+
+================================================================================
+EOF: Ctrl-Z
+================================================================================
+
+x = 'a';
+disp 
+y = 2  + (
+z = 3
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (string
+      (string_content)))
+  (command
+    (command_name)
+    (command_argument))
+  (assignment
+    (identifier)
+    (number))
+  (comment))
