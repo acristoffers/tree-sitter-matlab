@@ -77,3 +77,33 @@ A{1, :}
     (arguments
       (number)
       (spread_operator))))
+
+================================================================================
+Indexing: Transpose of end
+================================================================================
+
+x(end')
+x{1, end'}
+x(1:end')
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_call
+    (identifier)
+    (arguments
+      (postfix_operator
+        (end_keyword))))
+  (function_call
+    (identifier)
+    (arguments
+      (number)
+      (postfix_operator
+        (end_keyword))))
+  (function_call
+    (identifier)
+    (arguments
+      (range
+        (number)
+        (postfix_operator
+          (end_keyword))))))

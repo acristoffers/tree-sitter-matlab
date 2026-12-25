@@ -638,3 +638,70 @@ func@class.super(arg)
       (identifier))
     (arguments
       (identifier))))
+
+================================================================================
+Command Call: Tab After Command
+================================================================================
+
+edit	a.m
+hold	on;
+format	 long
+a	-all
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (command_name)
+    (command_argument))
+  (command
+    (command_name)
+    (command_argument))
+  (command
+    (command_name)
+    (command_argument))
+  (command
+    (command_name)
+    (command_argument)))
+
+================================================================================
+Command Call: Tabs Around An Operator Stay An Expression
+================================================================================
+
+a	+	1
+a	&&	b
+a &&	b
+a	~=	b
+a	:	b
+a : b
+a	= 1
+a	(1)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (binary_operator
+    (identifier)
+    (number))
+  (boolean_operator
+    (identifier)
+    (identifier))
+  (boolean_operator
+    (identifier)
+    (identifier))
+  (comparison_operator
+    (identifier)
+    (identifier))
+  (range
+    (identifier)
+    (identifier))
+  (range
+    (identifier)
+    (identifier))
+  (assignment
+    (identifier)
+    (number))
+  (function_call
+    (identifier)
+    (arguments
+      (number))))

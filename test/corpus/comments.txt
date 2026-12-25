@@ -620,3 +620,134 @@ function f
     (identifier))
   (comment)
   (MISSING "%}"))
+
+================================================================================
+Comment: %{ after code is a line comment
+================================================================================
+
+x = 1; %{
+y = 2;
+%}
+z = [1 %{
+     2 ... %{
+     3];
+hold on %{
+if x %{
+    %{
+    a block
+    %}
+end
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (number))
+  (comment)
+  (assignment
+    (identifier)
+    (number))
+  (comment)
+  (assignment
+    (identifier)
+    (matrix
+      (row
+        (number))
+      (comment)
+      (row
+        (number)
+        (line_continuation)
+        (number))))
+  (command
+    (command_name)
+    (command_argument))
+  (comment)
+  (if_statement
+    (identifier)
+    (comment)
+    (comment)))
+
+================================================================================
+Comment: %{ after a property is a line comment
+================================================================================
+
+classdef A
+    properties
+        B = 1; %{
+        C
+        %{
+        D
+        %}
+    end
+end
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (class_definition
+    (identifier)
+    (properties
+      (property
+        (identifier)
+        (default_value
+          (number)))
+      (comment)
+      (property
+        (identifier))
+      (comment))))
+
+================================================================================
+Comment: Block after a line continuation
+================================================================================
+
+x = [1 ...
+    %{
+    a block
+    %}
+    2];
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (matrix
+      (row
+        (number))
+      (line_continuation)
+      (comment)
+      (row
+        (number)))))
+
+================================================================================
+Comment: Unclosed blocks without text
+================================================================================
+
+%{
+%{
+%{
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (MISSING "%}"))
+
+================================================================================
+Comment: %{} does not close a block
+================================================================================
+
+%{
+%{}
+x = 1;
+%}
+y = 2;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (assignment
+    (identifier)
+    (number)))

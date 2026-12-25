@@ -464,3 +464,31 @@ end
       (property
         (identifier)
         (identifier)))))
+
+================================================================================
+Function Declaration: Statement after end
+================================================================================
+
+function f
+  function g
+  end x = 1;
+end (1)
+function h, end h
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_definition
+    (identifier)
+    (block
+      (function_definition
+        (identifier))
+      (assignment
+        (identifier)
+        (number))))
+  (parenthesis
+    (number))
+  (function_definition
+    (identifier))
+  (command
+    (command_name)))
